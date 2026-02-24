@@ -20,14 +20,20 @@ var zombies_spawned_this_wave = 0
 var zombies_per_wave = 5
 
 # 场景引用
-onready var score_label = $UI/ScoreLabel
-onready var sun_label = $UI/SunLabel
-onready var wave_label = $UI/WaveLabel
-onready var game_over_panel = $UI/GameOverPanel
-onready var final_score_label = $UI/GameOverPanel/FinalScoreLabel
-onready var spawn_timer = $SpawnTimer
-onready var zombie_spawn_timer = $ZombieSpawnTimer
-onready var game_board = $GameBoard
+@onready var score_label = $UI/ScoreLabel
+@onready var sun_label = $UI/SunLabel
+@onready var wave_label = $UI/WaveLabel
+@onready var game_over_panel = $UI/GameOverPanel
+@onready var final_score_label = $UI/GameOverPanel/FinalScoreLabel
+@onready var shooter_card = $UI/PlantCardBar/ShooterCard
+@onready var defender_card = $UI/PlantCardBar/DefenderCard
+@onready var spawn_timer = $SpawnTimer
+@onready var zombie_spawn_timer = $ZombieSpawnTimer
+@onready var game_board = $GameBoard
+
+# 植物选择
+var selected_plant = "shooter"  # "shooter" 或 "defender"
+var plant_costs = {"shooter": 100, "defender": 50}
 
 # 预加载场景
 var zombie_scene = preload("res://scenes/zombie.tscn")
@@ -37,12 +43,49 @@ var plant_defender_scene = preload("res://scenes/plant_defender.tscn")
 func _ready():
 	# 初始化UI
 	update_ui()
+	update_card_selection()
 
 	# 设置计时器
 	zombie_spawn_timer.wait_time = zombie_spawn_interval
 	spawn_timer.wait_time = sun_spawn_interval
 
 	print("Game started! Wave: ", wave)
+
+func _on_shooter_card_pressed():
+	selected_plant = "shooter"
+	update_card_selection()
+
+func _on_defender_card_pressed():
+	selected_plant = "defender"
+	update_card_selection()
+
+func update_card_selection():
+	if shooter_card:
+		shooter_card.modulate = Color(1.0, 0.9, 0.2) if selected_plant == "shooter" else Color(0.55, 0.55, 0.55)
+	if defender_card:
+		defender_card.modulate = Color(1.0, 0.9, 0.2) if selected_plant == "defender" else Color(0.55, 0.55, 0.55)
+
+func _unhandled_input(event):
+	if current_state != GameState.PLAYING:
+		return
+
+	# 左键点击放置植物
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		var cost = plant_costs[selected_plant]
+		if not can_afford(cost):
+			print("Not enough sun! Need: ", cost)
+			return
+
+		var grid_pos = game_board.world_to_grid(get_global_mouse_position())
+		if not game_board.is_valid_grid_position(grid_pos):
+			return
+		if not game_board.is_cell_empty(grid_pos):
+			print("Cell occupied: ", grid_pos)
+			return
+
+		spend_sun(cost)
+		var scene = plant_shooter_scene if selected_plant == "shooter" else plant_defender_scene
+		game_board.place_plant(scene, grid_pos)
 
 func _process(delta):
 	# 检查游戏状态
@@ -156,9 +199,8 @@ func game_over():
 
 	current_state = GameState.GAME_OVER
 
-	# 停止计时器
-	zombie_spawn_timer.stop()
-	spawn_timer.stop()
+	# 暂停整个场景树（僵尸、子弹、植物全部停止）
+	get_tree().paused = true
 
 	# 显示游戏结束面板
 	if game_over_panel:
@@ -172,6 +214,9 @@ func _on_restart_button_pressed():
 	restart_game()
 
 func restart_game():
+	# 先恢复场景树
+	get_tree().paused = false
+
 	# 重置游戏数据
 	score = 0
 	sun = 100

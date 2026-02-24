@@ -3,19 +3,18 @@ extends Node2D
 # 网格设置
 @export var grid_width = 9
 @export var grid_height = 5
-@export var cell_size = 64
-@export var cell_spacing = 10
+@export var cell_size = 100
+@export var cell_spacing = 4
 
-# 网格偏移
-@export var grid_offset = Vector2(50, 50)
+# 网格偏移（水平居中，垂直避开UI）
+@export var grid_offset = Vector2(172, 180)
 
 # 网格状态 - 存储每个格子的植物
 var grid = {}
 
 # 容器引用
-onready var plants_container = $PlantsContainer
-onready var zombies_container = $ZombiesContainer
-onready var debug_draw = $DebugDraw
+@onready var plants_container = $PlantsContainer
+@onready var zombies_container = $ZombiesContainer
 
 func _ready():
 	# 初始化网格
@@ -31,31 +30,17 @@ func initialize_grid():
 			grid[Vector2i(x, y)] = null
 
 func _draw():
-	# 绘制网格线（调试用）
-	if Engine.is_editor_hint():
-		draw_grid_lines()
+	draw_grid_cells()
 
-func draw_grid_lines():
+func draw_grid_cells():
 	var total_cell_size = cell_size + cell_spacing
-
-	# 绘制垂直线
-	for x in range(grid_width + 1):
-		var start_pos = grid_offset + Vector2(x * total_cell_size, 0)
-		var end_pos = grid_offset + Vector2(x * total_cell_size, grid_height * total_cell_size)
-		draw_line(start_pos, end_pos, Color(0.5, 0.5, 0.5, 0.3), 1)
-
-	# 绘制水平线
-	for y in range(grid_height + 1):
-		var start_pos = grid_offset + Vector2(0, y * total_cell_size)
-		var end_pos = grid_offset + Vector2(grid_width * total_cell_size, y * total_cell_size)
-		draw_line(start_pos, end_pos, Color(0.5, 0.5, 0.5, 0.3), 1)
-
-func set_debug_draw(enabled):
-	if enabled:
-		set_process(true)
-		queue_redraw()
-	else:
-		set_process(false)
+	for x in range(grid_width):
+		for y in range(grid_height):
+			var rect_pos = grid_offset + Vector2(x * total_cell_size, y * total_cell_size)
+			# 格子背景
+			draw_rect(Rect2(rect_pos, Vector2(cell_size, cell_size)), Color(0.25, 0.55, 0.25, 0.6))
+			# 格子边框
+			draw_rect(Rect2(rect_pos, Vector2(cell_size, cell_size)), Color(0.6, 0.8, 0.6, 0.9), false, 1.5)
 
 # 世界坐标转网格坐标
 func world_to_grid(world_pos):
@@ -91,11 +76,11 @@ func place_plant(plant_scene, grid_pos):
 		return null
 
 	var plant = plant_scene.instantiate()
-	plant.global_position = grid_to_world(grid_pos)
 	plant.add_to_group("plants")
 
-	# 添加到容器
+	# 先加入树，再设置 global_position（Godot 需要节点在树中才能正确解析全局坐标）
 	plants_container.add_child(plant)
+	plant.global_position = grid_to_world(grid_pos)
 
 	# 更新网格状态
 	grid[grid_pos] = plant

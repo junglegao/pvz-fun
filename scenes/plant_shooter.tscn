@@ -3,20 +3,19 @@
 [ext_resource type="Script" path="res://scripts/plant_shooter.gd" id="1_shooter001"]
 
 [sub_resource type="Gradient" id="Gradient_shooter"]
-colors = PackedColorArray(0.2, 0.8, 0.2, 1, 0.1, 0.6, 0.1, 1)
+colors = PackedColorArray(1.0, 0.95, 0.1, 1, 0.6, 0.85, 0.0, 1)
 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_shooter"]
 gradient = SubResource("Gradient_shooter")
-width = 64
-height = 64
+width = 90
+height = 90
 fill = 1
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_shooter"]
 size = Vector2(60, 60)
 
-[node name="PlantShooter" type="Area2D"]
+[node name="PlantShooter" type="StaticBody2D"]
 collision_layer = 1
-collision_mask = 2
 script = ExtResource("1_shooter001")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]

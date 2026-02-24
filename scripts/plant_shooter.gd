@@ -1,4 +1,4 @@
-extends Area2D
+extends StaticBody2D
 
 @export var health = 100
 @export var shoot_damage = 25
@@ -7,8 +7,8 @@ extends Area2D
 var bullet_scene = preload("res://scenes/bullet.tscn")
 var can_shoot = false
 
-onready var shoot_timer = $ShootTimer
-onready var detection_area = $DetectionArea
+@onready var shoot_timer = $ShootTimer
+@onready var detection_area = $DetectionArea
 
 func _ready():
 	shoot_timer.wait_time = shoot_interval

@@ -3,20 +3,19 @@
 [ext_resource type="Script" path="res://scripts/plant_defender.gd" id="1_defender001"]
 
 [sub_resource type="Gradient" id="Gradient_defender"]
-colors = PackedColorArray(0.8, 0.4, 0.4, 1, 0.6, 0.2, 0.2, 1)
+colors = PackedColorArray(0.95, 0.6, 0.1, 1, 0.75, 0.35, 0.0, 1)
 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_defender"]
 gradient = SubResource("Gradient_defender")
-width = 64
-height = 64
+width = 90
+height = 90
 fill = 1
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_defender"]
 size = Vector2(60, 60)
 
-[node name="PlantDefender" type="Area2D"]
+[node name="PlantDefender" type="StaticBody2D"]
 collision_layer = 1
-collision_mask = 2
 script = ExtResource("1_defender001")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]

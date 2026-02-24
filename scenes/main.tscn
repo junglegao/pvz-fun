@@ -21,6 +21,7 @@ texture = SubResource("GradientTexture2D_bg")
 [node name="GameBoard" parent="." instance=ExtResource("2_board001")]
 
 [node name="UI" type="CanvasLayer" parent="."]
+process_mode = 3
 
 [node name="ScoreLabel" type="Label" parent="UI"]
 offset_left = 20.0
@@ -45,6 +46,23 @@ offset_right = 200.0
 offset_bottom = 140.0
 theme_override_font_sizes/font_size = 24
 text = "Wave: 1"
+
+[node name="PlantCardBar" type="HBoxContainer" parent="UI"]
+offset_left = 514.0
+offset_top = 15.0
+theme_override_constants/separation = 12
+
+[node name="ShooterCard" type="Button" parent="UI/PlantCardBar"]
+custom_minimum_size = Vector2(120, 75)
+theme_override_font_sizes/font_size = 17
+text = "Shooter
+100 sun"
+
+[node name="DefenderCard" type="Button" parent="UI/PlantCardBar"]
+custom_minimum_size = Vector2(120, 75)
+theme_override_font_sizes/font_size = 17
+text = "Defender
+50 sun"
 
 [node name="GameOverPanel" type="Panel" parent="UI"]
 visible = false
@@ -90,6 +108,8 @@ autostart = true
 wait_time = 3.0
 autostart = true
 
+[connection signal="pressed" from="UI/PlantCardBar/ShooterCard" to="." method="_on_shooter_card_pressed"]
+[connection signal="pressed" from="UI/PlantCardBar/DefenderCard" to="." method="_on_defender_card_pressed"]
 [connection signal="pressed" from="UI/GameOverPanel/RestartButton" to="." method="_on_restart_button_pressed"]
 [connection signal="timeout" from="SpawnTimer" to="." method="_on_spawn_timer_timeout"]
 [connection signal="timeout" from="ZombieSpawnTimer" to="." method="_on_zombie_spawn_timer_timeout"]

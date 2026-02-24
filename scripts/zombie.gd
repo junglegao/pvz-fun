@@ -10,10 +10,10 @@ var is_eating = false
 var current_target = null
 var can_eat = true
 
-onready var sprite = $Sprite2D
-onready var eat_timer = $EatTimer
-onready var collision_shape = $CollisionShape2D
-onready var hit_area = $HitArea
+@onready var sprite = $Sprite2D
+@onready var eat_timer = $EatTimer
+@onready var collision_shape = $CollisionShape2D
+@onready var hit_area = $HitArea
 
 func _ready():
 	add_to_group("zombies")
@@ -32,19 +32,14 @@ func _ready():
 		collision_shape.shape = shape
 		add_child(collision_shape)
 
-	# 创建打击区域（检测前方的植物）
-	if not hit_area:
-		hit_area = Area2D.new()
-		hit_area.name = "HitArea"
-		add_child(hit_area)
-
-		var hit_shape = CollisionShape2D.new()
-		hit_shape.name = "HitShape"
-		var shape = RectangleShape2D.new()
-		shape.size = Vector2(20, 60)
-		hit_shape.shape = shape
-		hit_shape.position = Vector2(-35, 0)
-		hit_area.add_child(hit_shape)
+	# 创建打击区域碰撞形状（始终执行，不依赖条件分支）
+	var hit_shape = CollisionShape2D.new()
+	hit_shape.name = "HitShape"
+	var hit_rect = RectangleShape2D.new()
+	hit_rect.size = Vector2(20, 60)
+	hit_shape.shape = hit_rect
+	hit_shape.position = Vector2(-35, 0)
+	hit_area.add_child(hit_shape)
 
 	# 连接信号
 	hit_area.body_entered.connect(_on_hit_area_body_entered)
