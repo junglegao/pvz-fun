@@ -1,0 +1,34 @@
+[gd_scene load_steps=5 format=3 uid="uid://zombie_001"]
+
+[ext_resource type="Script" path="res://scripts/zombie.gd" id="1_z001"]
+
+[sub_resource type="Gradient" id="Gradient_zombie"]
+colors = PackedColorArray(0.4, 0.3, 0.5, 1, 0.6, 0.4, 0.7, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_zombie"]
+gradient = SubResource("Gradient_zombie")
+width = 48
+height = 80
+fill = 1
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_zombie"]
+size = Vector2(48, 80)
+
+[node name="Zombie" type="CharacterBody2D"]
+collision_layer = 2
+collision_mask = 7
+script = ExtResource("1_z001")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = SubResource("GradientTexture2D_zombie")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_zombie")
+
+[node name="EatTimer" type="Timer" parent="."]
+wait_time = 1.0
+one_shot = true
+
+[node name="HitArea" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 0

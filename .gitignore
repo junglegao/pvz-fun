@@ -1,0 +1,18 @@
+# Godot 4.x ignores
+.import/
+export/
+
+# OS specific
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Build
+godot/bin/
+godot/temp/

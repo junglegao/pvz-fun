@@ -1,0 +1,40 @@
+[gd_scene load_steps=4 format=3 uid="uid://plant_shooter_001"]
+
+[ext_resource type="Script" path="res://scripts/plant_shooter.gd" id="1_shooter001"]
+
+[sub_resource type="Gradient" id="Gradient_shooter"]
+colors = PackedColorArray(0.2, 0.8, 0.2, 1, 0.1, 0.6, 0.1, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_shooter"]
+gradient = SubResource("Gradient_shooter")
+width = 64
+height = 64
+fill = 1
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_shooter"]
+size = Vector2(60, 60)
+
+[node name="PlantShooter" type="Area2D"]
+collision_layer = 1
+collision_mask = 2
+script = ExtResource("1_shooter001")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = SubResource("GradientTexture2D_shooter")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_shooter")
+
+[node name="ShootTimer" type="Timer" parent="."]
+wait_time = 1.5
+autostart = true
+
+[node name="DetectionArea" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 2
+
+[node name="DetectionShape" type="CollisionShape2D" parent="DetectionArea"]
+
+[connection signal="timeout" from="ShootTimer" to="." method="_on_shoot_timer_timeout"]
+[connection signal="body_entered" from="DetectionArea" to="." method="_on_detection_body_entered"]
+[connection signal="body_exited" from="DetectionArea" to="." method="_on_detection_body_exited"]
